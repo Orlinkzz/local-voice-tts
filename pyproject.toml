@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "suara-tts"
+version = "1.0.0"
+description = "Local Indonesian + English TTS powered by VoxCPM2, with cleaned voice output"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+# VoxCPM2 weights are Apache-2.0 (commercial use allowed); GPU recommended.
+dependencies = ["voxcpm"]
+
+[project.scripts]
+suara-tts = "suara_tts.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
