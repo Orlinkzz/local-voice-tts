@@ -1,4 +1,4 @@
-"""suara-tts CLI: local Indonesian + English TTS (Supertonic 3 + VoxCPM2)."""
+"""local-voice-tts CLI: local Indonesian + English TTS (Supertonic 3 + VoxCPM2)."""
 
 import argparse
 import sys
@@ -9,12 +9,12 @@ from .voices import VOICES, resolve
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(
-        prog="suara-tts",
+        prog="local-voice-tts",
         description="Local Indonesian + English TTS: Supertonic 3 clean "
                     "preset voice (default) or VoxCPM2 design/cloning")
     p.add_argument("text", nargs="?", help="text to speak (or - for stdin)")
     p.add_argument("-o", "--out", default="output.wav")
-    p.add_argument("--lang", choices=["id", "en"], default="id")
+    p.add_argument("--lang", choices=["id", "en"], default="en")
     p.add_argument("--gender", choices=["female", "male"], default="female")
     p.add_argument("--no-clean", action="store_true",
                    help="skip denoise/EQ cleaning of the output voice")

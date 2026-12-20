@@ -1,8 +1,8 @@
 import sys
 
 sys.path.insert(0, "src")
-from suara_tts.normalize import chunk, normalize
-from suara_tts.voices import resolve
+from local_voice_tts.normalize import chunk, normalize
+from local_voice_tts.voices import resolve
 
 
 def test_normalize_id():
@@ -26,7 +26,7 @@ def test_voices_are_voxcpm2_presets():
 
 
 def test_clean_chain():
-    from suara_tts.engines import clean_filters
+    from local_voice_tts.engines import clean_filters
     chain = ",".join(clean_filters())
     assert "afftdn" in chain       # denoise
     assert "equalizer" in chain    # presence EQ
@@ -34,7 +34,7 @@ def test_clean_chain():
 
 
 def test_cli_list_voices(capsys):
-    from suara_tts.cli import main
+    from local_voice_tts.cli import main
     assert main(["--list-voices"]) == 0
     out = capsys.readouterr().out
     assert "id-female" in out
@@ -42,12 +42,12 @@ def test_cli_list_voices(capsys):
 
 
 def test_supertonic_voice_mapping():
-    from suara_tts.engines import SUPERTONIC_VOICES
+    from local_voice_tts.engines import SUPERTONIC_VOICES
     assert SUPERTONIC_VOICES == {"female": "F1", "male": "M1"}
 
 
 def test_cli_engine_choices():
-    from suara_tts.cli import main
+    from local_voice_tts.cli import main
     try:
         main(["halo", "--engine", "bogus"])
         raise AssertionError("should reject unknown engine")

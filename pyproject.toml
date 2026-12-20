@@ -3,8 +3,8 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "suara-tts"
-version = "1.1.0"
+name = "local-voice-tts"
+version = "1.2.0"
 description = "Local Indonesian + English TTS: Supertonic 3 clean preset voice + VoxCPM2 design/cloning"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -17,7 +17,7 @@ dependencies = ["supertonic"]
 voxcpm = ["voxcpm"]
 
 [project.scripts]
-suara-tts = "suara_tts.cli:main"
+local-voice-tts = "local_voice_tts.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

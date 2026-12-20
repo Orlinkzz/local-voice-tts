@@ -77,7 +77,7 @@ def synth_supertonic(text: str, voice: Voice, out: str | Path,
     try:
         from supertonic import TTS
     except ImportError:
-        raise RuntimeError("pip install suara-tts") from None
+        raise RuntimeError("pip install local-voice-tts") from None
     tts = TTS(auto_download=True)
     style = tts.get_voice_style(voice_name=SUPERTONIC_VOICES[voice.gender])
     wav, _duration = tts.synthesize(
@@ -106,7 +106,7 @@ def synth(text: str, voice: Voice, out: str | Path, speed: float = 1.0,
     try:
         from voxcpm import VoxCPM
     except ImportError:
-        raise RuntimeError("pip install 'suara-tts[voxcpm]'") from None
+        raise RuntimeError("pip install 'local-voice-tts[voxcpm]'") from None
     model = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False)
     body = normalize(text, voice.lang)
     if speaker_wav:

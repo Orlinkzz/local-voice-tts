@@ -1,6 +1,6 @@
-# SuaraTTS
+# LocalVoiceTTS
 
-Local, offline text-to-speech for **Bahasa Indonesia + English** with two
+Local, offline text-to-speech for **Indonesian + English** with two
 engines, picked by a head-to-head benchmark against ElevenLabs quality
 (see [`BENCHMARK.md`](BENCHMARK.md)):
 
@@ -59,8 +59,8 @@ narration, not realtime. VoxCPM2 on CPU is far slower; GPU recommended.
 ## Install
 
 ```bash
-git clone https://github.com/Orlinkzz/suara-tts
-cd suara-tts
+git clone https://github.com/Orlinkzz/local-voice-tts
+cd local-voice-tts
 python3 -m venv .venv
 .venv/bin/pip install -e .            # Supertonic 3 engine
 .venv/bin/pip install -e '.[voxcpm]'  # + VoxCPM2 design/cloning
@@ -73,35 +73,35 @@ Model weights download automatically on first use
 
 ```bash
 # Indonesian, female (Supertonic 3 preset, default engine)
-suara-tts "Server kencang tidak menolong query yang boros." \
-  --lang id --gender female -o halo.wav
+local-voice-tts "Server kencang tidak menolong query yang boros." \
+  --lang id --gender female -o hello-id.wav
 
 # English, female
-suara-tts "A fast server cannot save a wasteful query." \
+local-voice-tts "A fast server cannot save a wasteful query." \
   --lang en --gender female -o hello.wav
 
 # Indonesian, male, draft quality (faster)
-suara-tts "Halo, ini narasi bahasa Indonesia." \
-  --lang id --gender male --steps 8 -o halo-pria.wav
+local-voice-tts "Halo, ini narasi bahasa Indonesia." \
+  --lang id --gender male --steps 8 -o hello-male-id.wav
 
 # Voice design with VoxCPM2
-suara-tts "Halo dunia." --lang id --engine voxcpm -o desain.wav
+local-voice-tts "Halo dunia." --lang id --engine voxcpm -o design.wav
 
 # Clone your own voice (VoxCPM2)
-suara-tts "Halo, ini suara saya sendiri." --lang id \
+local-voice-tts "Halo, ini suara saya sendiri." --lang id \
   --speaker-wav my-voice.wav -o clone.wav
 
-suara-tts --list-voices
-echo "Teks dari stdin juga bisa." | suara-tts --lang id -o stdin.wav
+local-voice-tts --list-voices
+echo "Teks dari stdin juga bisa." | local-voice-tts --lang id -o stdin.wav
 ```
 
 Python API:
 
 ```python
-from suara_tts.engines import synth
-from suara_tts.voices import resolve
+from local_voice_tts.engines import synth
+from local_voice_tts.voices import resolve
 
-synth("Halo dunia.", resolve("id", "female"), "halo.wav")
+synth("Halo dunia.", resolve("id", "female"), "hello-id.wav")
 ```
 
 ## Licenses — commercial use
