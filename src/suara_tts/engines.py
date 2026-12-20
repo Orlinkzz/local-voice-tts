@@ -1,4 +1,5 @@
-"""VoxCPM2 engine: Indonesian + English, cleaned voice output."""
+"""Engines: Supertonic 3 (clean preset ID/EN, default) + VoxCPM2
+(voice design / cloning). Both local, Indonesian + English."""
 
 import subprocess
 import tempfile
@@ -59,19 +60,53 @@ def _write_wav(path: Path, audio, sample_rate: int) -> None:
         w.writeframes(frames)
 
 
-def synth(text: str, voice: Voice, out: str | Path, speed: float = 1.0,
-          speaker_wav: str | None = None, clean: bool = True) -> Path:
-    """Synthesize speech with VoxCPM2 (OpenBMB, 2B, Apache-2.0).
+SUPERTONIC_VOICES = {"female": "F1", "male": "M1"}
 
-    Indonesian + English, voice design from the preset description or
-    cloning from ``speaker_wav``. Output is cleaned (denoise/EQ/loudnorm)
-    unless ``clean=False``. GPU recommended (~8 GB VRAM); CPU works but
-    is slow.
+
+def synth_supertonic(text: str, voice: Voice, out: str | Path,
+                     speed: float = 1.0, steps: int = 12) -> Path:
+    """Synthesize with Supertonic 3 (Supertone, 99M ONNX, OpenRAIL-M).
+
+    Default engine since the 2026-12-20 ID/EN benchmark: preset voices
+    (F1 female / M1 male) are cleaner than VoxCPM2 voice-design output —
+    no hiss, no robotic artefact — in both Indonesian and English.
+    Raw output is quiet (~-25 LUFS), so it is loudness-normalized to
+    -16 LUFS; no denoise/EQ is applied, the preset voice needs none.
+    ``steps`` is the quality knob (5 low .. 12 high).
     """
+    try:
+        from supertonic import TTS
+    except ImportError:
+        raise RuntimeError("pip install suara-tts") from None
+    tts = TTS(auto_download=True)
+    style = tts.get_voice_style(voice_name=SUPERTONIC_VOICES[voice.gender])
+    wav, _duration = tts.synthesize(
+        text=normalize(text, voice.lang), voice_style=style,
+        total_steps=steps, speed=speed, lang=voice.lang)
+    out = Path(out)
+    with tempfile.TemporaryDirectory() as td:
+        raw = Path(td) / "raw.wav"
+        tts.save_audio(wav, str(raw))
+        _postprocess(raw, out, 1.0, clean=False, sample_rate=48000)
+    return out
+
+
+def synth(text: str, voice: Voice, out: str | Path, speed: float = 1.0,
+          speaker_wav: str | None = None, clean: bool = True,
+          engine: str = "supertonic", steps: int = 12) -> Path:
+    """Synthesize Indonesian/English speech locally.
+
+    ``engine="supertonic"`` (default): clean preset voice, best for
+    narration. ``engine="voxcpm"``: VoxCPM2 voice design, or cloning
+    from ``speaker_wav`` (cloning always uses VoxCPM2). VoxCPM2 output
+    is cleaned (denoise/EQ/loudnorm) unless ``clean=False``.
+    """
+    if engine == "supertonic" and not speaker_wav:
+        return synth_supertonic(text, voice, out, speed=speed, steps=steps)
     try:
         from voxcpm import VoxCPM
     except ImportError:
-        raise RuntimeError("pip install suara-tts") from None
+        raise RuntimeError("pip install 'suara-tts[voxcpm]'") from None
     model = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False)
     body = normalize(text, voice.lang)
     if speaker_wav:

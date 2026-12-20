@@ -38,4 +38,18 @@ def test_cli_list_voices(capsys):
     assert main(["--list-voices"]) == 0
     out = capsys.readouterr().out
     assert "id-female" in out
-    assert "VoxCPM2" in out
+    assert "supertonic=F1" in out
+
+
+def test_supertonic_voice_mapping():
+    from suara_tts.engines import SUPERTONIC_VOICES
+    assert SUPERTONIC_VOICES == {"female": "F1", "male": "M1"}
+
+
+def test_cli_engine_choices():
+    from suara_tts.cli import main
+    try:
+        main(["halo", "--engine", "bogus"])
+        raise AssertionError("should reject unknown engine")
+    except SystemExit as e:
+        assert e.code == 2

@@ -1,32 +1,39 @@
 # SuaraTTS
 
-Local, offline text-to-speech for **Bahasa Indonesia + English**, powered by
-**[VoxCPM2](https://github.com/OpenBMB/VoxCPM)** — Apache-2.0, so commercial
-use is allowed. The output voice is **cleaned by default** (denoise + EQ +
-loudness normalization).
+Local, offline text-to-speech for **Bahasa Indonesia + English** with two
+engines, picked by a head-to-head benchmark against ElevenLabs quality
+(see [`BENCHMARK.md`](BENCHMARK.md)):
 
-Cleaned samples, generated locally with VoxCPM2:
+- **Supertonic 3** (default) — clean preset voices (F1 female / M1 male),
+  official Indonesian + English, 99M ONNX, runs on CPU. This fixed the
+  hiss and robotic Indonesian heard in earlier VoxCPM2 samples.
+- **VoxCPM2** — voice design from a description and voice cloning from
+  your own reference recording, Apache-2.0.
 
-- Indonesian, female: [`examples/id-female.mp3`](examples/id-female.mp3)
-- English, female: [`examples/en-female.mp3`](examples/en-female.mp3)
+Honest note: this is **close to, not equal to, ElevenLabs** — especially
+expressive/acted Indonesian. For plain narration it is clean and natural.
 
-Honest note from listening tests: Indonesian output can still carry a slight
-robotic artefact from the model itself. The cleaning chain reduces hiss and
-noise; it cannot remove artefacts baked into the generated voice.
+Samples (same script ID/EN, loudness-normalized -16 LUFS):
+
+- Indonesian, female (Supertonic 3): [`examples/id-female.mp3`](examples/id-female.mp3)
+- English, female (Supertonic 3): [`examples/en-female.mp3`](examples/en-female.mp3)
+- Indonesian, female (VoxCPM2, cleaned): [`examples/voxcpm2-id-female.mp3`](examples/voxcpm2-id-female.mp3)
+- English, female (VoxCPM2, cleaned): [`examples/voxcpm2-en-female.mp3`](examples/voxcpm2-en-female.mp3)
 
 ## Features
 
-- Indonesian and English narration in one local model (VoxCPM2 supports 30
-  languages in total).
-- Voice design by description: pick `--lang id|en` and
-  `--gender female|male`.
-- Voice cloning from your own reference recording with `--speaker-wav`.
-- Cleaned voice by default (see below), 48 kHz output.
+- Indonesian and English narration, fully local/offline.
+- `--engine supertonic` (default): preset F1/M1 voice, `--steps 5..12`
+  quality knob, loudness-normalized to -16 LUFS, 48 kHz output.
+- `--engine voxcpm`: voice design by description, or cloning from your
+  own reference recording with `--speaker-wav` (forces VoxCPM2).
+- Pick `--lang id|en` and `--gender female|male`.
 - Text normalization for Indonesian/English symbols and abbreviations
   (`N+1` → "en plus satu", `%` → "persen", `API` → "a pe i", …).
 
-## Cleaned voice (default on)
+## Cleaned voice (VoxCPM2)
 
+Supertonic preset output needs no cleaning, only loudness normalization.
 VoxCPM2 output passes an ffmpeg cleaning chain before loudness normalization
 (`--no-clean` to skip):
 
@@ -44,9 +51,10 @@ loudnorm -16 LUFS`
 | Disk | ~10 GB free (model + Python deps) | SSD, ~10 GB free |
 | OS / Python | Linux, macOS, or Windows; Python 3.10+; `ffmpeg` on PATH | same |
 
-Measured on a shared CPU server (GGUF Q4 build): ~97 s to synthesize one
-short sentence, ~2.2 GB peak RAM — fine for offline/batch narration, not
-realtime. A GPU is far faster.
+Measured on a shared 4-core CPU server (2026-12-20 benchmark):
+Supertonic 3 steps 12 took ~84 s for 15 s of Indonesian audio
+(steps 8: ~102 s for 28 s narration) — fine for offline/batch
+narration, not realtime. VoxCPM2 on CPU is far slower; GPU recommended.
 
 ## Install
 
@@ -54,15 +62,17 @@ realtime. A GPU is far faster.
 git clone https://github.com/Orlinkzz/suara-tts
 cd suara-tts
 python3 -m venv .venv
-.venv/bin/pip install -e .
+.venv/bin/pip install -e .            # Supertonic 3 engine
+.venv/bin/pip install -e '.[voxcpm]'  # + VoxCPM2 design/cloning
 ```
 
-The VoxCPM2 weights download automatically on first use.
+Model weights download automatically on first use
+(Supertonic 3 ~400 MB).
 
 ## Usage
 
 ```bash
-# Indonesian, female (cleaned voice)
+# Indonesian, female (Supertonic 3 preset, default engine)
 suara-tts "Server kencang tidak menolong query yang boros." \
   --lang id --gender female -o halo.wav
 
@@ -70,16 +80,16 @@ suara-tts "Server kencang tidak menolong query yang boros." \
 suara-tts "A fast server cannot save a wasteful query." \
   --lang en --gender female -o hello.wav
 
-# Indonesian, male
+# Indonesian, male, draft quality (faster)
 suara-tts "Halo, ini narasi bahasa Indonesia." \
-  --lang id --gender male -o halo-pria.wav
+  --lang id --gender male --steps 8 -o halo-pria.wav
 
-# Clone your own voice
+# Voice design with VoxCPM2
+suara-tts "Halo dunia." --lang id --engine voxcpm -o desain.wav
+
+# Clone your own voice (VoxCPM2)
 suara-tts "Halo, ini suara saya sendiri." --lang id \
   --speaker-wav my-voice.wav -o clone.wav
-
-# Raw VoxCPM2 output without the cleaning chain
-suara-tts "Halo dunia." --lang id --no-clean -o raw.wav
 
 suara-tts --list-voices
 echo "Teks dari stdin juga bisa." | suara-tts --lang id -o stdin.wav
@@ -97,7 +107,10 @@ synth("Halo dunia.", resolve("id", "female"), "halo.wav")
 ## Licenses — commercial use
 
 - This repo's code: MIT.
-- **VoxCPM2 weights: Apache-2.0 — commercial use allowed.** SuaraTTS is safe
-  to use for commercial narration.
+- **Supertonic 3 weights: OpenRAIL-M** — commercial use allowed within
+  its use restrictions; keep the licence/attribution
+  ("Supertonic 3 © 2026 Supertone Inc.") when redistributing.
+- **VoxCPM2 weights: Apache-2.0 — commercial use allowed**, no use
+  restrictions. Pick VoxCPM2 if OpenRAIL-M terms do not fit.
 
 Cloning note: only clone voices you own or have permission to use.
