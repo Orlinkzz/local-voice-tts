@@ -21,4 +21,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Note: the VoxCPM2 model weights are NOT covered by this license; they are
-Apache-2.0. See README.md "Licenses" section.
+Apache-2.0. The Supertonic 3 model weights are also NOT covered by this
+license; they are OpenRAIL-M, which allows commercial use within its use
+restrictions and requires that published generated speech be disclosed as
+machine-generated (an AI voice label). See README.md "Licenses" and
+"AI voice disclosure" sections.

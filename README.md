@@ -114,3 +114,24 @@ synth("Halo dunia.", resolve("id", "female"), "hello-id.wav")
   restrictions. Pick VoxCPM2 if OpenRAIL-M terms do not fit.
 
 Cloning note: only clone voices you own or have permission to use.
+
+## AI voice disclosure — required when publishing
+
+Generated speech must be labelled as machine-generated wherever you
+publish it. Under Supertonic 3's OpenRAIL-M licence, publishing
+generated audio **without** disclosing that it is machine-generated is
+a prohibited use; VoxCPM2's upstream terms likewise ask for clear AI
+labelling. Commercial use (including monetised educational content on
+your own account) is allowed within those terms — the label is the
+condition.
+
+In practice, for every published video/post:
+
+- Add a caption line such as "Narasi suara dibuat dengan AI
+  (text-to-speech)." / "Voice narration generated with AI
+  (text-to-speech)."
+- Turn on the platform's AI-generated content label where available
+  (Instagram/TikTok/YouTube all offer one).
+- Never use generated or cloned voices for impersonation, fraud, or
+  disinformation, and never clone someone else's voice without their
+  permission.
