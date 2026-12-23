@@ -43,6 +43,14 @@ Samples (same script ID/EN, loudness-normalized -16 LUFS):
 - **Voice profiles** (`profile add/list/show/delete`, `--profile`):
   saved reference recording + transcript + recorded owner consent.
   Cloning from a profile without recorded consent is refused.
+- **OpenAI-compatible local API** (`local-voice-tts api`):
+  `POST /v1/audio/speech` on localhost, so other local tools/agents
+  can synthesize without any cloud account.
+- **MCP server** (`local-voice-tts mcp`): stdio tools
+  `synthesize_speech`, `list_voices`, `list_models` for MCP clients.
+- **Model manager** (`local-voice-tts models list`, studio Models
+  section): licence, commercial-use status, download status and size
+  per model. Weights download only on your explicit command.
 
 ## Cleaned voice (VoxCPM2)
 
@@ -79,8 +87,10 @@ python3 -m venv .venv
 .venv/bin/pip install -e '.[voxcpm]'  # + VoxCPM2 design/cloning
 ```
 
-Model weights download automatically on first use
-(Supertonic 3 ~400 MB).
+Model weights download on first synthesis, or explicitly ahead of
+time with `local-voice-tts models download supertonic-3`
+(Supertonic 3 ~400 MB). `local-voice-tts models list` shows what is
+already downloaded, how large it is, and each model's licence.
 
 ## Usage
 
@@ -154,6 +164,75 @@ Profiles can also be created and picked in the studio. A profile saved
 without `--consent` (or without ticking the consent box in the studio)
 **cannot be used for cloning** — the CLI and studio refuse it. Only clone
 voices you own or have permission to use.
+
+### OpenAI-compatible local API
+
+```bash
+local-voice-tts api               # http://127.0.0.1:8766/v1 (Ctrl+C stops)
+local-voice-tts api --port 9000
+```
+
+Point any OpenAI client at it with a dummy API key — it binds
+loopback only, refuses non-localhost hosts, and has no login because
+it never leaves your machine. It is off until you run it.
+
+```bash
+curl http://127.0.0.1:8766/v1/audio/speech \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"tts-1","input":"Halo dunia.","voice":"nova",
+       "language":"id","response_format":"mp3"}' -o halo.mp3
+```
+
+- `model`: `tts-1` / `supertonic-3` (default) or `voxcpm2`.
+- `voice`: preset `id-female`, `id-male`, `en-female`, `en-male`;
+  OpenAI names (`nova`, `onyx`, …) map to a preset gender; or
+  `profile:<slug>` to clone a saved voice profile — refused without
+  recorded owner consent.
+- Extensions beyond OpenAI: `language` (`id`/`en`), `gender`,
+  `profile`, `steps`. Long input is chunked automatically.
+- `response_format`: `mp3` (default), `wav`, `opus`, `aac`, `flac`,
+  `pcm`. Responses carry the AI-voice disclosure in file metadata
+  (where the format supports it) and an `X-AI-Voice-Disclosure`
+  header. `GET /v1/models` and `GET /v1/audio/voices` list models
+  (with licence/commercial-use status) and voices.
+
+### MCP server (local agents)
+
+```bash
+local-voice-tts mcp               # stdio; the MCP client starts/stops it
+```
+
+Example MCP client configuration:
+
+```json
+{"mcpServers": {"local-voice-tts": {
+  "command": "local-voice-tts", "args": ["mcp"]}}}
+```
+
+Tools: `synthesize_speech` (text, language, gender, model, profile,
+response_format, speed, output_path — returns the saved file path and
+the AI-voice disclosure), `list_voices`, and `list_models` (licence,
+commercial-use status, download status, size; listing never
+downloads). Profile cloning through MCP requires recorded owner
+consent, exactly like the CLI and studio.
+
+### Model manager
+
+```bash
+local-voice-tts models list                 # licence + status + size
+local-voice-tts models list --json
+local-voice-tts models show voxcpm2
+local-voice-tts models download supertonic-3  # explicit download
+```
+
+The studio has the same list under **Models**, with a Download
+weights button per model. Every model shows its weights licence and
+whether commercial use is allowed, so a non-commercial model can
+never be picked for monetised work by accident — currently both
+offered models allow commercial use (Supertonic 3 with OpenRAIL-M
+restrictions, VoxCPM2 under Apache-2.0). Listing/status never
+downloads anything.
+
 
 Python API:
 

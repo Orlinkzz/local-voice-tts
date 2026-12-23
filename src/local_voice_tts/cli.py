@@ -13,6 +13,10 @@ Subcommands add the studio, long-form rendering and voice profiles::
     local-voice-tts profile add my-voice --audio me.wav --consent
     local-voice-tts profile list
     local-voice-tts history
+    local-voice-tts api                    # OpenAI-compatible local API
+    local-voice-tts mcp                    # MCP server (stdio)
+    local-voice-tts models list            # licences + download status
+    local-voice-tts models download supertonic-3
 """
 
 import argparse
@@ -22,7 +26,8 @@ from pathlib import Path
 from .engines import synth
 from .voices import VOICES, resolve
 
-_SUBCOMMANDS = {"studio", "book", "batch", "profile", "history"}
+_SUBCOMMANDS = {"studio", "book", "batch", "profile", "history",
+                "api", "mcp", "models"}
 
 
 def _voice_args(p: argparse.ArgumentParser) -> None:
@@ -52,7 +57,8 @@ def _synth_main(argv) -> int:
         prog="local-voice-tts",
         description="Local Indonesian + English TTS: Supertonic 3 clean "
                     "preset voice (default) or VoxCPM2 design/cloning. "
-                    "Subcommands: studio, book, batch, profile, history.")
+                    "Subcommands: studio, book, batch, profile, history, "
+                    "api, mcp, models.")
     p.add_argument("text", nargs="?", help="text to speak (or - for stdin)")
     p.add_argument("-o", "--out", default="output.wav")
     _voice_args(p)
@@ -213,6 +219,91 @@ def _history_main(argv) -> int:
     return 0
 
 
+
+def _api_main(argv) -> int:
+    p = argparse.ArgumentParser(
+        prog="local-voice-tts api",
+        description="OpenAI-compatible local speech API "
+                    "(POST /v1/audio/speech, localhost only, "
+                    "stops with Ctrl+C)")
+    p.add_argument("--port", type=int, default=8766)
+    a = p.parse_args(argv)
+    from .api import serve
+    return serve(port=a.port)
+
+
+def _mcp_main(argv) -> int:
+    p = argparse.ArgumentParser(
+        prog="local-voice-tts mcp",
+        description="MCP server over stdio for local agents "
+                    "(synthesize_speech, list_voices, list_models)")
+    p.parse_args(argv)
+    from .mcp import serve
+    return serve()
+
+
+def _models_main(argv) -> int:
+    p = argparse.ArgumentParser(
+        prog="local-voice-tts models",
+        description="Model manager: licences, commercial-use status, "
+                    "download status and size. Listing never "
+                    "downloads; weights download only on the explicit "
+                    "download command.")
+    sub = p.add_subparsers(dest="action", required=True)
+    listing = sub.add_parser("list", help="list models and status")
+    listing.add_argument("--json", action="store_true")
+    show = sub.add_parser("show", help="show one model")
+    show.add_argument("model")
+    show.add_argument("--json", action="store_true")
+    download = sub.add_parser(
+        "download", help="download a model's weights (explicit command)")
+    download.add_argument("model")
+    a = p.parse_args(argv)
+
+    import json as _json
+    from . import models as model_manager
+    if a.action == "download":
+        print(f"downloading {a.model} …")
+        status = model_manager.download_model(a.model)
+        print(f"{status['name']}: downloaded="
+              f"{'yes' if status['downloaded'] else 'unknown'} "
+              f"size={model_manager.human_size(status['size_bytes'])} "
+              f"licence={status['licence']}")
+        return 0
+    if a.action == "show":
+        status = model_manager.model_status(
+            model_manager.resolve_model(a.model))
+        if a.json:
+            print(_json.dumps(status, indent=2))
+        else:
+            for key, value in status.items():
+                print(f"{key}: {value}")
+        return 0
+    statuses = model_manager.list_models()
+    if a.json:
+        print(_json.dumps(statuses, indent=2))
+        return 0
+    for status in statuses:
+        commercial = {
+            "allowed": "commercial: allowed",
+            "allowed_with_restrictions":
+                "commercial: allowed with restrictions",
+            "not_allowed": "NON-COMMERCIAL — do not use commercially",
+        }[status["commercial_use"]]
+        approx = (f"~{status['approx_download_mb']} MB download"
+                  if status["approx_download_mb"] else "size varies")
+        print(f"{status['id']:14s} {status['name']}")
+        print(f"               licence={status['licence']}  {commercial}")
+        print(f"               downloaded="
+              f"{'yes' if status['downloaded'] else 'no'}  "
+              f"size={model_manager.human_size(status['size_bytes'])} "
+              f"({approx})  package="
+              f"{'installed' if status['package_installed'] else 'missing'}")
+        if not status["package_installed"]:
+            print(f"               install: {status['install_hint']}")
+    return 0
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] in _SUBCOMMANDS:
@@ -226,6 +317,12 @@ def main(argv=None) -> int:
                 return _book_main(rest, batch=True)
             if command == "profile":
                 return _profile_main(rest)
+            if command == "api":
+                return _api_main(rest)
+            if command == "mcp":
+                return _mcp_main(rest)
+            if command == "models":
+                return _models_main(rest)
             return _history_main(rest)
         except (FileNotFoundError, FileExistsError, PermissionError,
                 ValueError) as exc:

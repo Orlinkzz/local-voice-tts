@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from . import history, paths, profiles
+from . import models as model_manager
 from .disclosure import disclosure
 from .normalize import chunk as split_chunks
 from .voices import VOICES, resolve
@@ -70,6 +71,7 @@ def synthesize_text(text: str, lang: str, gender: str, engine: str,
 class _Handler(BaseHTTPRequestHandler):
     server_version = "LocalVoiceTTSStudio/1"
     synth_fn = None  # injectable for tests
+    model_downloader = None  # injectable for tests
 
     def log_message(self, *args):  # keep the terminal quiet
         pass
@@ -117,6 +119,8 @@ class _Handler(BaseHTTPRequestHandler):
                     "disclosure": {"en": disclosure("en"),
                                    "id": disclosure("id")},
                 })
+            if path == "/api/models":
+                return self._json(200, model_manager.list_models())
             if path == "/api/history":
                 return self._json(200, history.list_history())
             match = re.fullmatch(r"/api/audio/([\w-]+)", path)
@@ -149,6 +153,12 @@ class _Handler(BaseHTTPRequestHandler):
                 return self._json(200, entry)
             if path == "/api/profiles":
                 return self._json(200, self._create_profile(data).to_dict())
+            match = re.fullmatch(r"/api/models/([\w.-]+)/download", path)
+            if match:
+                # Explicit user click in the studio: download weights.
+                return self._json(200, model_manager.download_model(
+                    unquote(match.group(1)),
+                    downloader=self.model_downloader))
             return self._json(404, {"error": "not found"})
         except PermissionError as exc:
             return self._json(403, {"error": str(exc)})
@@ -189,14 +199,16 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 def make_server(port: int = 8765, host: str = "127.0.0.1",
-                synth_fn=None) -> ThreadingHTTPServer:
+                synth_fn=None, model_downloader=None) -> ThreadingHTTPServer:
     if host not in _LOOPBACK:
         raise ValueError(
             "the studio is localhost-only by design; "
             f"refusing to bind {host!r}")
     paths.ensure_dirs()
-    handler = type("StudioHandler", (_Handler,),
-                   {"synth_fn": staticmethod(synth_fn) if synth_fn else None})
+    handler = type("StudioHandler", (_Handler,), {
+        "synth_fn": staticmethod(synth_fn) if synth_fn else None,
+        "model_downloader": (staticmethod(model_downloader)
+                             if model_downloader else None)})
     return ThreadingHTTPServer((host, port), handler)
 
 
@@ -272,6 +284,11 @@ Generated speech must be labelled as AI-generated when published.</p>
  <button id="p-add">Save profile</button>
 </div>
 
+<h2>Models</h2>
+<p class="muted">Licence and commercial-use status for every model.
+Weights download only when you click Download.</p>
+<div id="models"></div>
+
 <h2>History</h2>
 <div id="history"></div>
 
@@ -295,9 +312,29 @@ async function refresh(){
    <div class="muted">${(p.transcript||"").replace(/</g,"&lt;")}</div>
    <button onclick="delProfile('${p.slug}')">Delete</button></div>`).join("")
   :'<p class="muted">No profiles yet.</p>';
+ const ms=await api("/api/models");
+ $("models").innerHTML=ms.map(m=>`<div class="card"><b>${m.name}</b>
+  <span class="muted">${m.id} · licence ${m.licence} · ${
+   m.commercial_use==="not_allowed"
+    ?"<b>NON-COMMERCIAL — do not use commercially</b>"
+    :"commercial: "+m.commercial_use.replaceAll("_"," ")}</span>
+  <div class="muted">${m.description}</div>
+  <div class="muted">Downloaded: ${m.downloaded?"yes":"no"}${
+   m.size_bytes?" · "+(m.size_bytes/1048576).toFixed(1)+" MB":""}${
+   m.approx_download_mb?" · ~"+m.approx_download_mb+" MB download":""}
+   · package: ${m.package_installed?"installed":"missing ("+m.install_hint+")"}</div>
+  <div class="muted">${m.licence_note}</div>
+  ${m.commercial?`<button onclick="downloadModel('${m.id}')">Download weights</button>`:""}
+  </div>`).join("");
  const h=await api("/api/history");
  $("history").innerHTML=h.length?h.map(entryHtml).join("")
   :'<p class="muted">Nothing generated yet.</p>';}
+async function downloadModel(id){$("error").textContent="";
+ $("status").textContent="Downloading "+id+"… this can take a while.";
+ try{await api("/api/models/"+id+"/download",{method:"POST",
+  headers:{"Content-Type":"application/json"},body:"{}"});
+  $("status").textContent="Download finished.";refresh();}
+ catch(err){$("error").textContent=err.message;$("status").textContent="";}}
 async function delProfile(slug){await api("/api/profiles/"+slug,{method:"DELETE"});
  refresh();}
 $("go").onclick=async()=>{$("go").disabled=true;$("error").textContent="";
