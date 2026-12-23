@@ -19,6 +19,9 @@ Samples (same script ID/EN, loudness-normalized -16 LUFS):
 - English, female (Supertonic 3): [`examples/en-female.mp3`](examples/en-female.mp3)
 - Indonesian, female (VoxCPM2, cleaned): [`examples/voxcpm2-id-female.mp3`](examples/voxcpm2-id-female.mp3)
 - English, female (VoxCPM2, cleaned): [`examples/voxcpm2-en-female.mp3`](examples/voxcpm2-en-female.mp3)
+- Long-form chapter MP3 (Supertonic 3, AI disclosure in ID3 comment):
+  [`examples/longform-id.mp3`](examples/longform-id.mp3) ·
+  [`examples/longform-en.mp3`](examples/longform-en.mp3)
 
 ## Features
 
@@ -30,6 +33,16 @@ Samples (same script ID/EN, loudness-normalized -16 LUFS):
 - Pick `--lang id|en` and `--gender female|male`.
 - Text normalization for Indonesian/English symbols and abbreviations
   (`N+1` → "en plus satu", `%` → "persen", `API` → "a pe i", …).
+- **Local web studio** (`local-voice-tts studio`): long text, engine and
+  voice/profile picker, listen, history, download. Localhost only, no
+  account, nothing exposed to your network, stops with Ctrl+C.
+- **Long-form / audiobook** (`book` / `batch`): chapters split on `#`
+  headings or `Chapter 1` / `Bab 1` lines, paragraphs chunked and queued,
+  one tagged MP3 per chapter, interrupted renders resume from `job.json`
+  instead of starting over.
+- **Voice profiles** (`profile add/list/show/delete`, `--profile`):
+  saved reference recording + transcript + recorded owner consent.
+  Cloning from a profile without recorded consent is refused.
 
 ## Cleaned voice (VoxCPM2)
 
@@ -94,6 +107,53 @@ local-voice-tts "Halo, ini suara saya sendiri." --lang id \
 local-voice-tts --list-voices
 echo "Teks dari stdin juga bisa." | local-voice-tts --lang id -o stdin.wav
 ```
+
+### Local web studio
+
+```bash
+local-voice-tts studio            # http://127.0.0.1:8765/ (Ctrl+C stops)
+local-voice-tts studio --port 9000 --no-open
+```
+
+Paste long text, pick language/voice/engine or a voice profile, generate,
+listen in the page, download, and replay past generations from History.
+The studio binds loopback only and refuses non-localhost hosts; it has no
+login because it never leaves your machine. Generations, profiles and
+history live in a per-user data directory
+(`~/.local/share/local-voice-tts/`, override with
+`LOCAL_VOICE_TTS_HOME`), never in this repo.
+
+### Long-form narration / audiobook
+
+```bash
+# Chapters split on "# Heading" or "Chapter 1" / "Bab 1" lines;
+# each chapter becomes one MP3, re-running resumes finished chunks.
+local-voice-tts book novel.md -o audiobook-out --lang id --title "Novel Saya"
+
+# Queue several manuscripts; one failure does not stop the rest.
+local-voice-tts batch bab-01.md bab-02.md bab-03.md -o audiobook-out --lang id
+```
+
+Output per book: `01-<chapter>.mp3`, `02-…`, a `DISCLOSURE.txt`, the
+resumable `job.json`, and `parts/` chunk wavs. Chapter MP3s carry the
+AI-voice disclosure in their ID3 comment (see below).
+
+### Voice profiles (cloning with consent)
+
+```bash
+# Save your own reference recording; --consent records your permission.
+local-voice-tts profile add my-voice --audio my-voice.wav --lang id \
+  --transcript "Halo, ini rekaman suara saya." --consent
+
+local-voice-tts profile list
+local-voice-tts "Halo, ini suara saya sendiri." --lang id \
+  --profile my-voice -o clone.wav
+```
+
+Profiles can also be created and picked in the studio. A profile saved
+without `--consent` (or without ticking the consent box in the studio)
+**cannot be used for cloning** — the CLI and studio refuse it. Only clone
+voices you own or have permission to use.
 
 Python API:
 

@@ -5,4 +5,4 @@ Supertonic 3 provides clean preset voices by default. VoxCPM2
 text description, or clones a voice from a reference recording.
 """
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
