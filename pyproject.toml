@@ -4,17 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "local-voice-tts"
-version = "1.4.0"
-description = "Local Indonesian + English TTS: Supertonic 3 clean preset voice + VoxCPM2 design/cloning"
+version = "1.5.0"
+description = "Local Indonesian + English TTS: Supertonic 3 preset, Pokka fast Rust engine, VoxCPM2 design/cloning"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 # Supertonic 3 weights: OpenRAIL-M (commercial use with use restrictions).
 # VoxCPM2 weights: Apache-2.0 (commercial use allowed); GPU recommended.
+# Pokka weights: Apache-2.0 (+ Mimi/preset CC-BY-4.0); Python 3.12+ wheels.
 dependencies = ["supertonic"]
 
 [project.optional-dependencies]
 voxcpm = ["voxcpm"]
+pokka = ["pokka-tts; python_version >= '3.12'"]
 
 [project.scripts]
 local-voice-tts = "local_voice_tts.cli:main"

@@ -20,7 +20,7 @@ from . import paths
 @dataclass(frozen=True)
 class ModelInfo:
     id: str                 # stable slug used by CLI / API / studio
-    engine: str             # "supertonic" | "voxcpm"
+    engine: str             # "supertonic" | "voxcpm" | "pokka"
     name: str
     description: str
     licence: str            # weights licence
@@ -86,6 +86,30 @@ MODELS: dict[str, ModelInfo] = {
         ),
         aliases=("voxcpm", "openbmb/VoxCPM2"),
     ),
+    "pokka": ModelInfo(
+        id="pokka",
+        engine="pokka",
+        name="Pokka",
+        description="Fast Rust-runtime engine (421M Q8), 25 languages "
+                    "including Indonesian (full variant only; Mini "
+                    "has no Indonesian), 40 preset voices, cloning "
+                    "from ~5 s. Python 3.12+.",
+        licence="Apache-2.0",
+        commercial_use="allowed",
+        licence_note="Code and weights Apache-2.0; incorporates "
+                     "Kyutai Mimi (CC-BY-4.0) and preset voices "
+                     "under their own licences (Indonesian preset "
+                     "CC-BY-4.0) -- keep attribution. Only clone "
+                     "voices you own or have permission to use, "
+                     "and label generated speech as AI-generated.",
+        package="pokka",
+        install_hint="pip install 'local-voice-tts[pokka]'",
+        approx_download_mb=497,
+        cache_globs=(
+            "huggingface/hub/models--bgub--pokka",
+        ),
+        aliases=("pokka-tts", "bgub/pokka"),
+    ),
 }
 
 
@@ -128,10 +152,20 @@ def _cache_roots() -> list[Path]:
 
 def _dir_size(path: Path) -> int:
     total = 0
+    seen: set[tuple[int, int]] = set()
     for entry in path.rglob("*"):
         try:
-            if entry.is_file() and not entry.is_symlink():
-                total += entry.stat().st_size
+            if entry.is_file():
+                # HF caches store weights as symlinks into blobs/;
+                # follow them so the reported size is real, and
+                # de-duplicate by inode so a blob linked from both
+                # the snapshot and refs counts once.
+                stat = entry.stat()
+                key = (stat.st_dev, stat.st_ino)
+                if key in seen:
+                    continue
+                seen.add(key)
+                total += stat.st_size
         except OSError:
             continue
     return total
@@ -184,6 +218,13 @@ def _default_downloader(model: ModelInfo) -> None:
         except ImportError:
             raise RuntimeError(model.install_hint) from None
         TTS(auto_download=True)
+        return
+    if model.engine == "pokka":
+        try:
+            from pokka import PokkaTTS
+        except ImportError:
+            raise RuntimeError(model.install_hint) from None
+        PokkaTTS.from_pretrained("bgub/pokka", variant="pokka")
         return
     try:
         from voxcpm import VoxCPM

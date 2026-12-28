@@ -1,5 +1,6 @@
-"""Engines: Supertonic 3 (clean preset ID/EN, default) + VoxCPM2
-(voice design / cloning). Both local, Indonesian + English."""
+"""Engines: Supertonic 3 (clean preset ID/EN, default), VoxCPM2
+(voice design / cloning) and Pokka (fast Rust runtime, preset +
+cloning). All local, Indonesian + English."""
 
 import subprocess
 import tempfile
@@ -91,16 +92,68 @@ def synth_supertonic(text: str, voice: Voice, out: str | Path,
     return out
 
 
+# Pokka built-in voices: Indonesian ships one preset ("id", male,
+# FLEURS-R, CC-BY-4.0); English presets cover both genders. A female
+# Indonesian request therefore uses the Indonesian preset too --
+# language correctness beats gender for narration -- unless cloning.
+POKKA_VOICES = {
+    ("id", "female"): "id",
+    ("id", "male"): "id",
+    ("en", "female"): "en-gb-f",
+    ("en", "male"): "en-gb-m",
+}
+
+
+def synth_pokka(text: str, voice: Voice, out: str | Path,
+                speed: float = 1.0,
+                speaker_wav: str | None = None) -> Path:
+    """Synthesize with Pokka (bgub/pokka, 421M Q8, Apache-2.0).
+
+    Optional third engine: Rust runtime, no PyTorch, Indonesian only
+    in the full variant (Pokka Mini has no Indonesian). Weights
+    (~497 MB) download on first use, or ahead of time with
+    ``local-voice-tts models download pokka``. Cloning uses
+    ``speaker_wav`` -- callers must already have recorded owner
+    consent (voice profiles enforce this); Pokka itself has no
+    consent gate, so never pass a reference recording directly
+    without that check. Output is loudness-normalized to -16 LUFS.
+    Requires Python 3.12+ (prebuilt pokka-tts wheels).
+    """
+    try:
+        from pokka import PokkaTTS
+    except ImportError:
+        raise RuntimeError(
+            "pip install 'local-voice-tts[pokka]' (Python 3.12+)") from None
+    tts = PokkaTTS.from_pretrained("bgub/pokka", variant="pokka")
+    if speaker_wav:
+        preset = tts.encode_voice(speaker_wav, max_seconds=5.0)
+    else:
+        preset = POKKA_VOICES[(voice.lang, voice.gender)]
+    wav, _info = tts.generate(normalize(text, voice.lang),
+                              lang=voice.lang, voice=preset)
+    out = Path(out)
+    with tempfile.TemporaryDirectory() as td:
+        raw = Path(td) / "raw.wav"
+        _write_wav(raw, wav, tts.SAMPLE_RATE)
+        _postprocess(raw, out, speed, clean=False, sample_rate=48000)
+    return out
+
+
 def synth(text: str, voice: Voice, out: str | Path, speed: float = 1.0,
           speaker_wav: str | None = None, clean: bool = True,
           engine: str = "supertonic", steps: int = 12) -> Path:
     """Synthesize Indonesian/English speech locally.
 
     ``engine="supertonic"`` (default): clean preset voice, best for
-    narration. ``engine="voxcpm"``: VoxCPM2 voice design, or cloning
-    from ``speaker_wav`` (cloning always uses VoxCPM2). VoxCPM2 output
-    is cleaned (denoise/EQ/loudnorm) unless ``clean=False``.
+    narration. ``engine="pokka"``: fast Rust engine, preset voice or
+    cloning from ``speaker_wav``. ``engine="voxcpm"``: VoxCPM2 voice
+    design, or cloning from ``speaker_wav``. A bare ``speaker_wav``
+    with the default engine still clones via VoxCPM2 (back-compat).
+    VoxCPM2 output is cleaned unless ``clean=False``.
     """
+    if engine == "pokka":
+        return synth_pokka(text, voice, out, speed=speed,
+                           speaker_wav=speaker_wav)
     if engine == "supertonic" and not speaker_wav:
         return synth_supertonic(text, voice, out, speed=speed, steps=steps)
     try:

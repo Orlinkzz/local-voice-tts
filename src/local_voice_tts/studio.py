@@ -38,7 +38,8 @@ def synthesize_text(text: str, lang: str, gender: str, engine: str,
         profile = profiles.get_profile(profile_slug)
         speaker_wav = str(profile.require_consent())  # refuses w/o consent
         lang, gender = profile.lang, profile.gender
-        engine = "voxcpm"  # cloning always uses VoxCPM2
+        if engine not in ("pokka", "voxcpm"):
+            engine = "voxcpm"  # cloning needs a cloning engine
         voice_label = f"profile:{profile.slug}"
     voice = resolve(lang, gender)
     if synth_fn is None:
@@ -261,6 +262,7 @@ Generated speech must be labelled as AI-generated when published.</p>
  </select></div>
  <div><label>Engine</label><select id="engine">
   <option value="supertonic">Supertonic 3 (preset, clean)</option>
+  <option value="pokka">Pokka (fast, preset / cloning)</option>
   <option value="voxcpm">VoxCPM2 (design / cloning)</option>
  </select></div>
  <div><label>Voice profile (cloning)</label>

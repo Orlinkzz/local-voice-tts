@@ -33,15 +33,17 @@ _SUBCOMMANDS = {"studio", "book", "batch", "profile", "history",
 def _voice_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--lang", choices=["id", "en"], default="en")
     p.add_argument("--gender", choices=["female", "male"], default="female")
-    p.add_argument("--engine", choices=["supertonic", "voxcpm"],
+    p.add_argument("--engine", choices=["supertonic", "voxcpm", "pokka"],
                    default="supertonic",
                    help="supertonic: clean preset narration (default); "
+                        "pokka: fast Rust engine, preset / cloning; "
                         "voxcpm: voice design / cloning")
     p.add_argument("--speed", type=float, default=1.0)
     p.add_argument("--steps", type=int, default=12,
                    help="Supertonic quality steps, 5 (low) to 12 (high)")
     p.add_argument("--profile",
-                   help="voice profile slug for cloning (forces VoxCPM2; "
+                   help="voice profile slug for cloning (VoxCPM2, or Pokka "
+                        "with --engine pokka; "
                         "profile must have recorded owner consent)")
 
 
@@ -65,13 +67,15 @@ def _synth_main(argv) -> int:
     p.add_argument("--no-clean", action="store_true",
                    help="skip denoise/EQ cleaning of the output voice")
     p.add_argument("--speaker-wav",
-                   help="voice cloning reference wav (forces VoxCPM2)")
+                   help="voice cloning reference wav (VoxCPM2, or Pokka "
+                   "with --engine pokka; use a consent profile)")
     p.add_argument("--list-voices", action="store_true")
     a = p.parse_args(argv)
     if a.list_voices:
         for v in VOICES.values():
             print(f"{v.key:10s} lang={v.lang} gender={v.gender} "
                   f"supertonic={'F1' if v.gender == 'female' else 'M1'} "
+                  f"pokka={__import__('local_voice_tts.engines', fromlist=['POKKA_VOICES']).POKKA_VOICES[(v.lang, v.gender)]} "
                   f"voxcpm={v.description}")
         return 0
     text = sys.stdin.read() if a.text in (None, "-") else a.text

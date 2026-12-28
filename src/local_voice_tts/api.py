@@ -143,7 +143,9 @@ def synthesize_speech(request: SpeechRequest, synth_fn=None) -> tuple[bytes, str
     if request.profile_slug:
         profile = profiles.get_profile(request.profile_slug)
         speaker_wav = str(profile.require_consent())
-        lang, gender, engine = profile.lang, profile.gender, "voxcpm"
+        lang, gender = profile.lang, profile.gender
+        if engine not in ("pokka", "voxcpm"):
+            engine = "voxcpm"  # cloning needs a cloning engine
     voice = resolve(lang, gender)
     if synth_fn is None:
         from .engines import synth

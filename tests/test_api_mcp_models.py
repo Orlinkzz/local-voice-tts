@@ -154,7 +154,7 @@ def test_api_speech_models_and_consent_gate(tmp_path):
         listed = json.loads(
             urllib.request.urlopen(base + "/v1/models").read())
         assert {m["id"] for m in listed["data"]} == \
-            {"supertonic-3", "voxcpm2"}
+            {"supertonic-3", "voxcpm2", "pokka"}
 
         response = post_json(base, "/v1/audio/speech", {
             "model": "tts-1", "input": "Halo dunia.", "voice": "nova",
@@ -223,7 +223,7 @@ def test_mcp_protocol_tools_and_consent_gate(tmp_path):
          "params": {"name": "list_models", "arguments": {}}},
         synth_fn=fake_synth)
     listed = models["result"]["structuredContent"]["models"]
-    assert {m["id"] for m in listed} == {"supertonic-3", "voxcpm2"}
+    assert {m["id"] for m in listed} == {"supertonic-3", "voxcpm2", "pokka"}
 
     refused = handle_message(
         {"jsonrpc": "2.0", "id": 4, "method": "tools/call",
@@ -286,7 +286,7 @@ def test_studio_models_endpoint_and_download_button(tmp_path):
         assert "Models" in page and "Download weights" in page
         listed = json.loads(
             urllib.request.urlopen(base + "/api/models").read())
-        assert {m["id"] for m in listed} == {"supertonic-3", "voxcpm2"}
+        assert {m["id"] for m in listed} == {"supertonic-3", "voxcpm2", "pokka"}
         assert calls == []  # listing never downloads
         status = json.loads(post_json(
             base, "/api/models/voxcpm2/download", {}).read())

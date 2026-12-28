@@ -55,3 +55,25 @@ gap listeners hear is **voice naturalness/expression**, not accuracy.
 - Practical recipe for video narration: Supertonic 3, steps 12 for
   final renders (8 for drafts), loudnorm -16 LUFS, generate 2 takes
   and pick the better one.
+
+## Pokka addendum — 2026-12-28
+
+Pokka (bgub/pokka, 421M Q8, Apache-2.0 + Mimi/preset CC-BY-4.0) was
+added as an optional third engine after comparing with
+luqni/akal-starter, whose TTS is Pokka plus an Indonesian normalizer.
+Same Indonesian script, preset voice `id` (male, FLEURS-R), CPU
+backend, measured on this shared-CPU machine (not the author's
+M4 Pro, where 9.7x realtime CPU is claimed):
+
+| Sample | Duration | Generation | Notes |
+|---|---|---|---|
+| Pokka `id`, ID | 15.3 s | 77 s | RTF ~5.0 here — comparable to Supertonic 3 (84 s / 14.9 s), not realtime on this box |
+| Pokka `id`, ID, normalized price/date/time sentence | 10.4 s | ~49 s incl. model load | `Rp37.000`, `28/12/2026`, `08.30` spelled out by the new terbilang normalizer |
+
+Sample: [`examples/pokka-id-male.mp3`](examples/pokka-id-male.mp3)
+(-16 LUFS). Indonesian naturalness is the author's own caveat for
+lower-resource languages; judge the sample against
+`examples/id-female.mp3` (Supertonic F1). Supertonic stays default
+until listening says otherwise. Pokka's wins are licence
+(Apache-2.0 vs OpenRAIL-M), cloning in the same engine, and speed
+on stronger hardware.

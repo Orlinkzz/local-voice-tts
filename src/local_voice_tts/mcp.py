@@ -47,7 +47,7 @@ TOOLS = [
                            "enum": ["female", "male"],
                            "default": "female"},
                 "model": {"type": "string",
-                          "enum": ["supertonic-3", "voxcpm2"],
+                          "enum": ["supertonic-3", "voxcpm2", "pokka"],
                           "default": "supertonic-3"},
                 "profile": {"type": "string",
                             "description": "Voice profile slug for "

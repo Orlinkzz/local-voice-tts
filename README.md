@@ -1,12 +1,15 @@
 # LocalVoiceTTS
 
-Local, offline text-to-speech for **Indonesian + English** with two
-engines, picked by a head-to-head benchmark against ElevenLabs quality
+Local, offline text-to-speech for **Indonesian + English** with three
+engines, picked by head-to-head benchmarks against ElevenLabs quality
 (see [`BENCHMARK.md`](BENCHMARK.md)):
 
 - **Supertonic 3** (default) — clean preset voices (F1 female / M1 male),
   official Indonesian + English, 99M ONNX, runs on CPU. This fixed the
   hiss and robotic Indonesian heard in earlier VoxCPM2 samples.
+- **Pokka** — fast Rust-runtime engine (421M Q8, Apache-2.0), 25
+  languages including Indonesian (full variant only), 40 preset
+  voices, cloning from ~5 s. Optional: Python 3.12+.
 - **VoxCPM2** — voice design from a description and voice cloning from
   your own reference recording, Apache-2.0.
 
@@ -17,6 +20,7 @@ Samples (same script ID/EN, loudness-normalized -16 LUFS):
 
 - Indonesian, female (Supertonic 3): [`examples/id-female.mp3`](examples/id-female.mp3)
 - English, female (Supertonic 3): [`examples/en-female.mp3`](examples/en-female.mp3)
+- Indonesian, male (Pokka preset `id`): [`examples/pokka-id-male.mp3`](examples/pokka-id-male.mp3)
 - Indonesian, female (VoxCPM2, cleaned): [`examples/voxcpm2-id-female.mp3`](examples/voxcpm2-id-female.mp3)
 - English, female (VoxCPM2, cleaned): [`examples/voxcpm2-en-female.mp3`](examples/voxcpm2-en-female.mp3)
 - Long-form chapter MP3 (Supertonic 3, AI disclosure in ID3 comment):
@@ -28,11 +32,17 @@ Samples (same script ID/EN, loudness-normalized -16 LUFS):
 - Indonesian and English narration, fully local/offline.
 - `--engine supertonic` (default): preset F1/M1 voice, `--steps 5..12`
   quality knob, loudness-normalized to -16 LUFS, 48 kHz output.
+- `--engine pokka`: Rust-runtime engine, preset voice (`id` male for
+  Indonesian — Pokka ships one Indonesian preset — `en-gb-f`/`en-gb-m`
+  for English) or cloning from a consent voice profile.
 - `--engine voxcpm`: voice design by description, or cloning from your
-  own reference recording with `--speaker-wav` (forces VoxCPM2).
+  own reference recording with `--speaker-wav`.
 - Pick `--lang id|en` and `--gender female|male`.
 - Text normalization for Indonesian/English symbols and abbreviations
-  (`N+1` → "en plus satu", `%` → "persen", `API` → "a pe i", …).
+  (`N+1` → "en plus satu", `%` → "persen", `API` → "a pe i", …), plus
+  Indonesian terbilang: `Rp37.000` → "tiga puluh tujuh ribu rupiah",
+  `28/12/2026` → "dua puluh delapan Desember dua ribu dua puluh
+  enam", `08.30` → "pukul delapan lewat tiga puluh menit".
 - **Local web studio** (`local-voice-tts studio`): long text, engine and
   voice/profile picker, listen, history, download. Localhost only, no
   account, nothing exposed to your network, stops with Ctrl+C.
@@ -85,12 +95,14 @@ cd local-voice-tts
 python3 -m venv .venv
 .venv/bin/pip install -e .            # Supertonic 3 engine
 .venv/bin/pip install -e '.[voxcpm]'  # + VoxCPM2 design/cloning
+.venv/bin/pip install -e '.[pokka]'   # + Pokka (Python 3.12+)
 ```
 
 Model weights download on first synthesis, or explicitly ahead of
 time with `local-voice-tts models download supertonic-3`
-(Supertonic 3 ~400 MB). `local-voice-tts models list` shows what is
-already downloaded, how large it is, and each model's licence.
+(Supertonic 3 ~400 MB, Pokka ~497 MB). `local-voice-tts models list`
+shows what is already downloaded, how large it is, and each model's
+licence.
 
 ## Usage
 
@@ -106,6 +118,14 @@ local-voice-tts "A fast server cannot save a wasteful query." \
 # Indonesian, male, draft quality (faster)
 local-voice-tts "Halo, ini narasi bahasa Indonesia." \
   --lang id --gender male --steps 8 -o hello-male-id.wav
+
+# Indonesian with Pokka (fast Rust engine, male preset)
+local-voice-tts "Harga Rp37.000 per bulan." --lang id --gender male \
+  --engine pokka -o pokka-id.wav
+
+# Clone a consent profile with Pokka instead of VoxCPM2
+local-voice-tts "Halo, ini suara saya sendiri." --lang id \
+  --engine pokka --profile my-voice -o clone-pokka.wav
 
 # Voice design with VoxCPM2
 local-voice-tts "Halo dunia." --lang id --engine voxcpm -o design.wav
@@ -183,7 +203,9 @@ curl http://127.0.0.1:8766/v1/audio/speech \
        "language":"id","response_format":"mp3"}' -o halo.mp3
 ```
 
-- `model`: `tts-1` / `supertonic-3` (default) or `voxcpm2`.
+- `model`: `tts-1` / `supertonic-3` (default), `pokka`, or `voxcpm2`.
+  A voice profile with `model: pokka` clones via Pokka; otherwise
+  profiles clone via VoxCPM2. Consent is required either way.
 - `voice`: preset `id-female`, `id-male`, `en-female`, `en-male`;
   OpenAI names (`nova`, `onyx`, …) map to a preset gender; or
   `profile:<slug>` to clone a saved voice profile — refused without
