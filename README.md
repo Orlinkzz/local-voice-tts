@@ -16,6 +16,10 @@ engines, picked by head-to-head benchmarks against ElevenLabs quality
 Honest note: this is **close to, not equal to, ElevenLabs** — especially
 expressive/acted Indonesian. For plain narration it is clean and natural.
 
+Listen to samples in the browser:
+[Hugging Face Space](https://huggingface.co/spaces/SenimanKode/local-voice-tts)
+· [tts.aka.ai.id](https://tts.aka.ai.id/)
+
 Samples (same script ID/EN, loudness-normalized -16 LUFS):
 
 - Indonesian, female (Supertonic 3): [`examples/id-female.mp3`](examples/id-female.mp3)

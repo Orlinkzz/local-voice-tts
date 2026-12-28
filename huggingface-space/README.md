@@ -3,9 +3,8 @@ title: LocalVoiceTTS
 emoji: 🎙️
 colorFrom: purple
 colorTo: blue
-sdk: gradio
-sdk_version: 4.44.1
-app_file: app.py
+sdk: static
+app_file: index.html
 pinned: false
 license: mit
 short_description: Local Indonesian + English TTS, three engines
