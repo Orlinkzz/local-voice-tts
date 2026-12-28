@@ -1,0 +1,47 @@
+# LocalVoiceTTS
+
+> Text-to-speech Bahasa Indonesia dan Inggris yang berjalan lokal dan offline di mesin pengguna. Tiga mesin suara (Supertonic 3, Pokka, VoxCPM2), studio web lokal, audiobook long-form, API kompatibel OpenAI, dan server MCP. Gratis dan open source, tanpa akun, tanpa biaya per karakter, dan teks tidak dikirim ke cloud.
+
+LocalVoiceTTS adalah alat narasi batch untuk video, audiobook, dan agen AI lokal — bukan layanan cloud dan bukan realtime. Setelah model terunduh atas perintah eksplisit pengguna, sintesis berjalan penuh di mesin pengguna; studio, API, dan MCP hanya mendengarkan di localhost. Hasil suara diberi label AI di metadata file dan header respons API.
+
+## Mesin suara
+
+- Supertonic 3 (default): preset perempuan F1 dan laki-laki M1, Bahasa Indonesia dan Inggris resmi, 99M parameter ONNX di CPU, output 48 kHz loudness −16 LUFS, model ±400 MB. Suara perempuan Indonesia paling bersih ada di sini.
+- Pokka: runtime Rust 421M parameter, 25 bahasa termasuk Indonesia, 40 suara preset, lisensi Apache-2.0. Preset Indonesia asli hanya laki-laki; cloning dari ±5 detik lewat profil consent. Normalisasi terbilang Indonesia (Rp37.000 dibaca "tiga puluh tujuh ribu rupiah").
+- VoxCPM2: voice design dari deskripsi teks dan cloning suara sendiri dari rekaman referensi, lisensi Apache-2.0, GPU ≥8 GB VRAM disarankan.
+
+## Fitur
+
+- Studio web lokal di http://127.0.0.1:8765/ — teks panjang, pilih mesin/suara, riwayat, unduh.
+- Audiobook/long-form: bab dari heading, satu MP3 per bab, render terputus bisa dilanjutkan.
+- Terbilang Indonesia: harga, tanggal, jam, simbol, dan singkatan dinormalisasi otomatis.
+- Cloning berizin: profil suara wajib menyimpan persetujuan pemilik tercatat; tanpa consent, CLI/studio/API/MCP menolak cloning.
+- API kompatibel OpenAI: POST /v1/audio/speech di http://127.0.0.1:8766/v1.
+- Server MCP: tool synthesize_speech, list_voices, list_models.
+- Model manager menampilkan lisensi dan status komersial tiap model; bobot model hanya terunduh atas perintah eksplisit.
+
+## Pasang
+
+Butuh Python 3.10+ (Pokka 3.12+), ffmpeg di PATH, RAM 8 GB minimum (16 GB disarankan), disk kosong ±10 GB. Windows, macOS, Linux.
+
+```bash
+git clone https://github.com/Orlinkzz/local-voice-tts
+cd local-voice-tts
+python3 -m venv .venv
+.venv/bin/pip install -e .
+local-voice-tts "Halo, ini narasi bahasa Indonesia." --lang id --gender female -o halo.wav
+```
+
+Mesin opsional: `.venv/bin/pip install -e '.[pokka]'` atau `'.[voxcpm]'`.
+
+## Lisensi dan penggunaan komersial
+
+Pokka dan VoxCPM2 berlisensi Apache-2.0. Supertonic 3 memakai OpenRAIL-M dengan batasan penggunaan dan atribusi. Cek model manager sebelum memakai untuk pekerjaan berbayar.
+
+## Tautan
+
+- Situs: https://tts.aka.ai.id/
+- Kode sumber: https://github.com/Orlinkzz/local-voice-tts
+- Sampel suara: https://huggingface.co/spaces/SenimanKode/local-voice-tts
+- Pembuat: SenimanKode — https://senimankode.com
+- Bluesky: https://bsky.app/profile/orlinkzz.bsky.social
