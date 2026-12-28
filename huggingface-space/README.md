@@ -33,3 +33,5 @@ Honest note: close to, not equal to, ElevenLabs for expressive Indonesian.
 For plain narration it is clean and natural.
 
 Source: https://github.com/Orlinkzz/local-voice-tts
+
+Bluesky: https://bsky.app/profile/orlinkzz.bsky.social
