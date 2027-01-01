@@ -77,3 +77,27 @@ lower-resource languages; judge the sample against
 until listening says otherwise. Pokka's wins are licence
 (Apache-2.0 vs OpenRAIL-M), cloning in the same engine, and speed
 on stronger hardware.
+
+## VoiceStudio recheck — 2027-01-01
+
+VoiceStudio (voicestudio.sh, debpalash/VoiceStudio) is still an
+AGPL-3.0 application; no code was copied into this MIT project
+(clean-room ideas only: a model catalogue with licence verdicts, and
+AI labelling inside the audio file). Its default OmniVoice weights
+remain CC-BY-NC (non-commercial), so they stay rejected for
+monetised content. Newer commercial-safe engines in its catalogue
+were checked for Indonesian:
+
+| Engine | ID | Licence | Size | Verdict |
+|---|---|---|---|---|
+| dots.tts | yes, benchmarked | Apache-2.0 | 2B, GPU ~6 GB | Not added: published Indonesian WER 2.71-3.91% vs VoxCPM2 1.08%; no ID quality jump |
+| Confucius4-TTS | yes, 14 languages | Apache-2.0 (+ MIT/Apache components) | ~5 GB, 22.05 kHz | Candidate for a GPU test; unproven here |
+| MOSS-TTS-Nano | **no** (20 languages, no ID) | Apache-2.0 | 100M, CPU | Rejected: no Indonesian |
+| MOSS-TTS v1.5 | **no** (Malay, no ID) | Apache-2.0 | 8B, 17 GB | Rejected: no Indonesian, huge |
+| KittenTTS / Kokoro | **no** | Apache-2.0 | tiny ONNX | Rejected: no Indonesian |
+
+The Hugging Face Space stays static (free account: static Spaces, or
+Gradio only on ZeroGPU for accounts older than 30 days; CPU Gradio
+needs PRO), so no live synthesis was added. What was added instead:
+a licence-verdict section on the Space and AI-disclosure ID3
+metadata embedded in all five Space samples.

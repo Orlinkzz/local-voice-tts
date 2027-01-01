@@ -134,7 +134,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 36px;color:var(--muted);f
 <header><div class="wrap nav">
 <a class="logo" href="#atas" aria-label="LocalVoiceTTS"><span class="logo-mark"><i></i><i></i><i></i><i></i><i></i></span>LocalVoiceTTS</a>
 <nav>
-<a href="#sampel">Sampel suara</a><a href="#mesin">Mesin</a><a href="#fitur">Fitur</a><a href="#pasang">Pasang</a><a href="#api">API &amp; MCP</a><a href="#faq">FAQ</a>
+<a href="#sampel">Sampel suara</a><a href="#mesin">Mesin</a><a href="#fitur">Fitur</a><a href="#pasang">Pasang</a><a href="#api">API &amp; MCP</a><a href="#lisensi">Lisensi</a><a href="#faq">FAQ</a>
 </nav>
 <a class="btn small" href="https://github.com/Orlinkzz/local-voice-tts" target="_blank" rel="noopener">GitHub</a>
 </div></header>
@@ -293,6 +293,22 @@ local-voice-tts <span class="s">"Harga Rp37.000 per bulan."</span> \
 <span class="c"># Lihat lisensi dan status unduhan tiap model</span>
 local-voice-tts models list</pre>
 </div></div>
+</div></section>
+
+<section id="lisensi"><div class="wrap">
+<div class="sec-head">
+<div class="kicker">Lisensi mesin · dicek 1 Jan 2027</div>
+<h2>Yang dipakai, dan yang sengaja ditolak</h2>
+<p>Terinspirasi ide katalog model dari studio TTS lokal lain, tapi ditulis ulang bersih di sini: tidak ada kode AGPL yang disalin, dan model non-komersial tidak ditawarkan untuk konten monetisasi. Sampel di halaman ini juga membawa label suara AI di metadata file MP3-nya.</p>
+</div>
+<div class="features">
+<div class="feature"><h3>Supertonic 3 — dipakai</h3><p>OpenRAIL-M, komersial dengan batasan penggunaan dan atribusi. Indonesia + Inggris resmi, ±400 MB, CPU.</p></div>
+<div class="feature"><h3>Pokka &amp; VoxCPM2 — dipakai</h3><p>Apache-2.0. Pokka punya preset laki-laki Indonesia; VoxCPM2 untuk desain dan cloning berizin, GPU disarankan.</p></div>
+<div class="feature"><h3>OmniVoice — ditolak</h3><p>Mesin default VoiceStudio. Bobotnya CC-BY-NC: non-komersial, jadi tidak aman untuk video atau pekerjaan berbayar.</p></div>
+<div class="feature"><h3>dots.tts — belum dipakai</h3><p>Apache-2.0 dan mendukung Indonesia, tapi 2B parameter butuh GPU, dan WER Indonesia terbitnya 2,71–3,91% — lebih buruk dari VoxCPM2 1,08%.</p></div>
+<div class="feature"><h3>Confucius4-TTS — kandidat</h3><p>Apache-2.0, 14 bahasa termasuk Indonesia, cloning lintas bahasa, ±5 GB dan 22,05 kHz. Layak diuji di GPU, belum terbukti lebih baik di sini.</p></div>
+<div class="feature"><h3>MOSS-TTS-Nano, KittenTTS, Kokoro — ditolak untuk ID</h3><p>Lisensinya bersih dan kecil, tapi tidak ada Bahasa Indonesia resmi. Untuk narasi Indonesia, itu penolakan otomatis.</p></div>
+</div>
 </div></section>
 
 <section id="faq" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap">
